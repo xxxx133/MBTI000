@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBTI人格测试 - 探索真实的自己</title>
+    <!-- 引入Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- 引入Font Awesome图标 -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 自定义配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1', // 主色调：淡紫蓝
+                        secondary: '#8b5cf6', // 辅助色：紫
+                        accent: '#ec4899', // 强调色：粉
+                        neutral: '#f3f4f6', // 中性色：浅灰
+                        dark: '#1f2937', // 深色
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.1), 0 8px 10px -6px rgba(99, 102, 241, 0.1);
+            }
+            .progress-bar {
+                height: 8px;
+                border-radius: 4px;
+                background-color: #e5e7eb;
+                overflow: hidden;
+            }
+            .progress-fill {
+                height: 100%;
+                background-color: #6366f1;
+                transition: width 0.5s ease;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-neutral to-white min-h-screen font-sans text-dark">
+    <!-- 页面容器 -->
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        
+        <!-- 开始页面 -->
+        <section id="intro" class="py-10 text-center">
+            <div class="mb-8">
+                <h1 class="text-[clamp(2rem,5vw,3rem)] font-bold text-primary text-shadow mb-4">MBTI人格测试</h1>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                    MBTI（迈尔斯-布里格斯类型指标）是一种广泛使用的人格测评工具，帮助你了解自己的性格类型、优势和潜在发展方向。
+                    本测试包含32道题目，预计耗时5-8分钟，请根据你的真实想法作答。
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+                    <i class="fa fa-user-circle text-4xl text-primary mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">探索自我</h3>
+                    <p class="text-gray-600">了解你的人格类型，发现自身优势和潜在特质</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+                    <i class="fa fa-lightbulb-o text-4xl text-secondary mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">深度分析</h3>
+                    <p class="text-gray-600">获取详细的人格解读和个性化发展建议</p>
+                </div>
+            </div>
+            
+            <button id="start-test" class="bg-primary hover:bg-primary/90 text-white font-semibold py-3 px-8 rounded-full shadow-lg transition-all duration-300">
+                开始测试 <i class="fa fa-arrow-right ml-2"></i>
+            </button>
+        </section>
+        
+        <!-- 测试页面 -->
+        <section id="test" class="hidden py-8">
+            <!-- 进度条 -->
+            <div class="mb-8">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm text-gray-500">进度</span>
+                    <span id="progress-text" class="text-sm font-medium text-primary">1/32</span>
+                </div>
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill" style="width: 3.125%"></div>
+                </div>
+            </div>
+            
+            <!-- 题目区域 -->
+            <div class="bg-white rounded-2xl shadow-md p-8 mb-8">
+                <h2 id="question-number" class="text-sm text-gray-500 mb-2">第1题</h2>
+                <p id="question-text" class="text-xl font-medium mb-6">在社交场合中，你更倾向于？</p>
+                
+                <!-- 选项区域 -->
+                <div id="options" class="grid grid-cols-1 gap-4">
+                    <button class="option-btn bg-neutral hover:bg-primary/10 text-left p-4 rounded-lg border border-gray-200 transition-all" data-score="1" data-dimension="EI">
+                        <span class="font-medium">主动结识新朋友</span>
+                    </button>
+                    <button class="option-btn bg-neutral hover:bg-primary/10 text-left p-4 rounded-lg border border-gray-200 transition-all" data-score="0" data-dimension="EI">
+                        <span class="font-medium">和熟悉的人交流</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 导航按钮 -->
+            <div class="flex justify-between">
+                <button id="prev-btn" class="hidden bg-white border border-gray-300 text-gray-700 font-medium py-2 px-6 rounded-lg hover:bg-gray-50 transition-all">
+                    <i class="fa fa-arrow-left mr-2"></i> 上一题
+                </button>
+                <button id="next-btn" class="bg-primary hover:bg-primary/90 text-white font-medium py-2 px-6 rounded-lg transition-all">
+                    下一题 <i class="fa fa-arrow-right ml-2"></i>
+                </button>
+                <button id="submit-btn" class="hidden bg-secondary hover:bg-secondary/90 text-white font-medium py-2 px-6 rounded-lg transition-all">
+                    提交测试 <i class="fa fa-check ml-2"></i>
+                </button>
+            </div>
+        </section>
+        
+        <!-- 结果页面 -->
+        <section id="result" class="hidden py-8">
+            <div class="bg-white rounded-2xl shadow-md p-8 mb-8">
+                <!-- 结果标题 -->
+                <div class="text-center mb-8">
+                    <h2 id="mbti-type" class="text-3xl font-bold text-primary mb-2">INFJ - 提倡者</h2>
+                    <p class="text-gray-600">你的人格类型占总人口的1%-2%，是富有洞察力和理想主义的守护者</p>
+                </div>
+                
+                <!-- 维度得分图表 -->
+                <div class="mb-10">
+                    <h3 class="text-xl font-semibold mb-4">你的维度得分</h3>
+                    <div class="h-80">
+                        <canvas id="mbti-chart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- 详细分析 -->
+                <div class="space-y-8">
+                    <!-- 维度解释 -->
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3 flex items-center">
+                            <i class="fa fa-bar-chart text-primary mr-2"></i> 维度解读
+                        </h3>
+                        <div id="dimension-analysis" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-700">
+                            <div class="bg-neutral/50 p-4 rounded-lg">
+                                <strong class="text-primary">E/I (外向/内向)</strong>
+                                <p class="mt-1">你更倾向于内向，从独处中获取能量，喜欢深度交流而非广泛社交</p>
+                            </div>
+                            <div class="bg-neutral/50 p-4 rounded-lg">
+                                <strong class="text-primary">S/N (实感/直觉)</strong>
+                                <p class="mt-1">你更倾向于直觉，关注未来可能性，擅长抽象思考和模式识别</p>
+                            </div>
+                            <div class="bg-neutral/50 p-4 rounded-lg">
+                                <strong class="text-primary">T/F (思考/情感)</strong>
+                                <p class="mt-1">你更倾向于情感，做决定时重视他人感受，富有同理心和同情心</p>
+                            </div>
+                            <div class="bg-neutral/50 p-4 rounded-lg">
+                                <strong class="text-primary">J/P (判断/感知)</strong>
+                                <p class="mt-1">你更倾向于判断，喜欢有计划的生活，重视确定性和完成度</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 人格特点 -->
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3 flex items-center">
+                            <i class="fa fa-user text-primary mr-2"></i> 核心人格特点
+                        </h3>
+                        <div id="personality-traits" class="bg-neutral/50 p-4 rounded-lg text-gray-700">
+                            <ul class="list-disc list-inside space-y-2">
+                                <li>富有洞察力，能够理解他人的真实动机和感受</li>
+                                <li>理想主义者，追求有意义的生活和工作</li>
+                                <li>创造力强，擅长提出创新的解决方案</li>
+                                <li>忠诚且坚定，为自己的价值观和所爱的人不懈努力</li>
+                                <li>善于思考，喜欢深入探讨复杂的问题和理念</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- 适合职业 -->
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3 flex items-center">
+                            <i class="fa fa-briefcase text-primary mr-2"></i> 适合的职业方向
+                        </h3>
+                        <div id="career-fit" class="bg-neutral/50 p-4 rounded-lg text-gray-700">
+                            <p class="mb-2">基于你的人格特质，以下职业方向可能更适合你：</p>
+                            <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+                                <span class="bg-white px-3 py-1 rounded-full text-sm">心理咨询师</span>
+                                <span class="bg-white px-3 py-1 rounded-full text-sm">作家/编辑</span>
+                                <span class="bg-white px-3 py-1 rounded-full text-sm">教育工作者</span>
+                                <span class="bg-white px-3 py-1 rounded-full text-sm">社会工作者</span>
+                                <span class="bg-white px-3 py-1 rounded-full text-sm">设计师</span>
+                                <span class="bg-white px-3 py-1 rounded-full text-sm">公益组织</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 优势与挑战 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-3 flex items-center">
+                                <i class="fa fa-plus-circle text-green-500 mr-2"></i> 你的优势
+                            </h3>
+                            <div class="bg-neutral/50 p-4 rounded-lg text-gray-700">
+                                <ul class="list-disc list-inside space-y-2">
+                                    <li>强大的同理心和理解力</li>
+                                    <li>长远的眼光和规划能力</li>
+                                    <li>坚定的价值观和原则性</li>
+                                    <li>优秀的沟通和倾听能力</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-3 flex items-center">
+                                <i class="fa fa-exclamation-circle text-amber-500 mr-2"></i> 潜在挑战
+                            </h3>
+                            <div class="bg-neutral/50 p-4 rounded-lg text-gray-700">
+                                <ul class="list-disc list-inside space-y-2">
+                                    <li>容易过度思考和内耗</li>
+                                    <li>对自己和他人要求过高</li>
+                                    <li>不善于处理实际的细节问题</li>
+                                    <li>在压力下容易变得固执</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 重新测试按钮 -->
+            <div class="text-center">
+                <button id="restart-test" class="bg-primary hover:bg-primary/90 text-white font-semibold py-3 px-8 rounded-full shadow-lg transition-all duration-300">
+                    <i class="fa fa-refresh mr-2"></i> 重新测试
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // MBTI测试题目数据
+        const questions = [
+            // E/I维度 (外向/内向)
+            {
+                id: 1,
+                text: "在社交场合中，你更倾向于？",
+                dimension: "EI",
+                options: [
+                    { text: "主动结识新朋友", score: 1 }, // E
+                    { text: "和熟悉的人交流", score: 0 }    // I
+                ]
+            },
+            {
+                id: 2,
+                text: "当你感到疲惫时，你通常会？",
+                dimension: "EI",
+                options: [
+                    { text: "找朋友聚会放松", score: 1 }, // E
+                    { text: "独处休息充电", score: 0 }    // I
+                ]
+            },
+            {
+                id: 3,
+                text: "你更享受哪种工作方式？",
+                dimension: "EI",
+                options: [
+                    { text: "团队协作，频繁沟通", score: 1 }, // E
+                    { text: "独立工作，较少打扰", score: 0 }    // I
+                ]
+            },
+            {
+                id: 4,
+                text: "在派对上，你通常是？",
+                dimension: "EI",
+                options: [
+                    { text: "活跃的中心人物", score: 1 }, // E
+                    { text: "安静的观察者", score: 0 }    // I
+                ]
+            },
+            {
+                id: 5,
+                text: "你更倾向于如何做出重要决定？",
+                dimension: "EI",
+                options: [
+                    { text: "和他人讨论后决定", score: 1 }, // E
+                    { text: "自己思考后决定", score: 0 }    // I
+                ]
+            },
+            {
+                id: 6,
+                text: "新环境对你来说是？",
+                dimension: "EI",
+                options: [
+                    { text: "令人兴奋的冒险", score: 1 }, // E
+                    { text: "需要适应的挑战", score: 0 }    // I
+                ]
+            },
+            {
+                id: 7,
+                text: "你更喜欢分享自己的想法？",
+                dimension: "EI",
+                options: [
+                    { text: "想到就说出来", score: 1 }, // E
+                    { text: "思考成熟后再说", score: 0 }    // I
+                ]
+            },
+            {
+                id: 8,
+                text: "社交活动后你通常感觉？",
+                dimension: "EI",
+                options: [
+                    { text: "精力充沛", score: 1 }, // E
+                    { text: "需要休息", score: 0 }    // I
+                ]
+            },
+            
+            // S/N维度 (实感/直觉)
+            {
+                id: 9,
+                text: "你更关注？",
+                dimension: "SN",
+                options: [
+                    { text: "具体的事实和细节", score: 1 }, // S
+                    { text: "抽象的概念和可能性", score: 0 }    // N
+                ]
+            },
+            {
+                id: 10,
+                text: "学习新事物时，你更倾向于？",
+                dimension: "SN",
+                options: [
+                    { text: "从实际应用开始", score: 1 }, // S
+                    { text: "先理解理论框架", score: 0 }    // N
+                ]
+            },
+            {
+                id: 11,
+                text: "你对未来的态度是？",
+                dimension: "SN",
+                options: [
+                    { text: "关注当下，一步一个脚印", score: 1 }, // S
+                    { text: "畅想未来，设定长远目标", score: 0 }    // N
+                ]
+            },
+            {
+                id: 12,
+                text: "你更容易记住？",
+                dimension: "SN",
+                options: [
+                    { text: "具体的事件和细节", score: 1 }, // S
+                    { text: "整体的印象和感受", score: 0 }    // N
+                ]
+            },
+            {
+                id: 13,
+                text: "解决问题时，你更依赖？",
+                dimension: "SN",
+                options: [
+                    { text: "已有的经验和方法", score: 1 }, // S
+                    { text: "创新的思路和尝试", score: 0 }    // N
+                ]
+            },
+            {
+                id: 14,
+                text: "你更喜欢哪种类型的书籍？",
+                dimension: "SN",
+                options: [
+                    { text: "实用指南和纪实作品", score: 1 }, // S
+                    { text: "科幻小说和哲学思考", score: 0 }    // N
+                ]
+            },
+            {
+                id: 15,
+                text: "你对规则的态度是？",
+                dimension: "SN",
+                options: [
+                    { text: "遵守规则，确保稳定", score: 1 }, // S
+                    { text: "挑战规则，寻求突破", score: 0 }    // N
+                ]
+            },
+            {
+                id: 16,
+                text: "你更擅长？",
+                dimension: "SN",
+                options: [
+                    { text: "处理具体的实际问题", score: 1 }, // S
+                    { text: "构思抽象的创意方案", score: 0 }    // N
+                ]
+            },
+            
+            // T/F维度 (思考/情感)
+            {
+                id: 17,
+                text: "做决定时，你更看重？",
+                dimension: "TF",
+                options: [
+                    { text: "逻辑和客观事实", score: 1 }, // T
+                    { text: "他人感受和和谐", score: 0 }    // F
+                ]
+            },
+            {
+                id: 18,
+                text: "面对批评，你通常？",
+                dimension: "TF",
+                options: [
+                    { text: "理性分析，改进自己", score: 1 }, // T
+                    { text: "感到受伤，需要安慰", score: 0 }    // F
+                ]
+            },
+            {
+                id: 19,
+                text: "在团队中，你更关注？",
+                dimension: "TF",
+                options: [
+                    { text: "效率和结果", score: 1 }, // T
+                    { text: "氛围和人际关系", score: 0 }    // F
+                ]
+            },
+            {
+                id: 20,
+                text: "你认为公正意味着？",
+                dimension: "TF",
+                options: [
+                    { text: "对所有人一视同仁", score: 1 }, // T
+                    { text: "考虑每个人的情况", score: 0 }    // F
+                ]
+            },
+            {
+                id: 21,
+                text: "你更容易被什么打动？",
+                dimension: "TF",
+                options: [
+                    { text: "合理的论证和数据", score: 1 }, // T
+                    { text: "情感的故事和共鸣", score: 0 }    // F
+                ]
+            },
+            {
+                id: 22,
+                text: "当朋友遇到问题，你会？",
+                dimension: "TF",
+                options: [
+                    { text: "给出实际的解决方案", score: 1 }, // T
+                    { text: "先倾听并给予安慰", score: 0 }    // F
+                ]
+            },
+            {
+                id: 23,
+                text: "你更倾向于？",
+                dimension: "TF",
+                options: [
+                    { text: "坚持原则，即使伤人", score: 1 }, // T
+                    { text: "灵活变通，维护关系", score: 0 }    // F
+                ]
+            },
+            {
+                id: 24,
+                text: "评价他人时，你更看重？",
+                dimension: "TF",
+                options: [
+                    { text: "能力和成就", score: 1 }, // T
+                    { text: "品德和待人方式", score: 0 }    // F
+                ]
+            },
+            
+            // J/P维度 (判断/感知)
+            {
+                id: 25,
+                text: "你更喜欢？",
+                dimension: "JP",
+                options: [
+                    { text: "有计划、有安排的生活", score: 1 }, // J
+                    { text: "灵活、随性的生活", score: 0 }    // P
+                ]
+            },
+            {
+                id: 26,
+                text: "面对截止日期，你通常？",
+                dimension: "JP",
+                options: [
+                    { text: "提前完成，留有余地", score: 1 }, // J
+                    { text: "在最后期限前完成", score: 0 }    // P
+                ]
+            },
+            {
+                id: 27,
+                text: "你对未完成的事情感到？",
+                dimension: "JP",
+                options: [
+                    { text: "焦虑，希望尽快完成", score: 1 }, // J
+                    { text: "无所谓，顺其自然", score: 0 }    // P
+                ]
+            },
+            {
+                id: 28,
+                text: "做计划时，你更倾向于？",
+                dimension: "JP",
+                options: [
+                    { text: "制定详细的计划", score: 1 }, // J
+                    { text: "只定大致方向", score: 0 }    // P
+                ]
+            },
+            {
+                id: 29,
+                text: "你更擅长？",
+                dimension: "JP",
+                options: [
+                    { text: "快速做出决定并执行", score: 1 }, // J
+                    { text: "收集信息后再决定", score: 0 }    // P
+                ]
+            },
+            {
+                id: 30,
+                text: "当计划被打乱时，你会？",
+                dimension: "JP",
+                options: [
+                    { text: "感到烦躁，尽快恢复计划", score: 1 }, // J
+                    { text: "灵活调整，享受变化", score: 0 }    // P
+                ]
+            },
+            {
+                id: 31,
+                text: "你购物时通常？",
+                dimension: "JP",
+                options: [
+                    { text: "明确目标，速战速决", score: 1 }, // J
+                    { text: "随意浏览，发现惊喜", score: 0 }    // P
+                ]
+            },
+            {
+                id: 32,
+                text: "你对生活的态度是？",
+                dimension: "JP",
+                options: [
+                    { text: "喜欢掌控和确定感", score: 1 }, // J
+                    { text: "喜欢开放和可能性", score: 0 }    // P
+                ]
+            }
+        ];
+
+        // MBTI类型数据
+        const mbtiTypes = {
+            "ISTJ": { name: "物流师", description: "实际且注重事实的个人，可靠性不容置疑", traits: ["实际", "逻辑", "有组织", "可靠"], careers: ["会计", "工程师", "管理员", "警察", "律师", "医生"], strengths: ["负责任", "稳重", "注重细节", "有毅力"], challenges: ["过于保守", "不善于变通", "情感表达不足", "对变化抵触"] },
+            "ISFJ": { name: "守卫者", description: "专注于为他人提供关爱和支持的守护者", traits: ["有爱心", "负责", "细心", "耐心"], careers: ["护士", "教师", "社工", "图书管理员", "人力资源", "客服"], strengths: ["有同理心", "乐于助人", "忠诚", "有责任心"], challenges: ["过度付出", "害怕冲突", "不善于拒绝", "对自己要求过高"] },
+            "INFJ": { name: "提倡者", description: "富有洞察力和理想主义的守护者，追求有意义的生活", traits: ["理想主义", "有洞察力", "有创造力", "坚定"], careers: ["心理咨询师", "作家", "教育工作者", "社工", "设计师", "公益组织"], strengths: ["同理心强", "有远见", "有原则", "善于倾听"], challenges: ["过度思考", "要求过高", "不擅细节", "压力下固执"] },
+            "INTJ": { name: "建筑师", description: "富有想象力的战略家，思维严谨且富有远见", traits: ["理性", "创新", "独立", "有远见"], careers: ["工程师", "科学家", "设计师", "企业家", "分析师", "律师"], strengths: ["逻辑性强", "有创造力", "独立思考", "目标导向"], challenges: ["过于理性", "缺乏耐心", "社交不足", "对他人要求高"] },
+            "ISTP": { name: "鉴赏家", description: "大胆而实际的实验家，擅长使用任何工具", traits: ["实用主义", "灵活", "冷静", "动手能力强"], careers: ["工程师", "技师", "运动员", "侦探", "厨师", "手工艺人"], strengths: ["适应性强", "务实", "解决问题能力强", "冷静"], challenges: ["缺乏耐心", "不善于表达情感", "容易厌倦", "缺乏规划"] },
+            "ISFP": { name: "探险家", description: "灵活而富有魅力的艺术家，时刻准备探索体验新事物", traits: ["敏感", "随和", "有艺术天赋", "务实"], careers: ["艺术家", "设计师", "厨师", "理疗师", "摄影师", "音乐家"], strengths: ["有创造力", "随和", "务实", "善于观察"], challenges: ["避免冲突", "不善于做决定", "缺乏长远规划", "容易自我怀疑"] },
+            "INFP": { name: "调停者", description: "充满诗意和理想主义的理想家，热情且富有创造力", traits: ["理想主义", "有创造力", "敏感", "富有同情心"], careers: ["作家", "艺术家", "心理咨询师", "教师", "社工", "编辑"], strengths: ["富有创造力", "同理心强", "理想主义", "忠于价值观"], challenges: ["过于理想主义", "容易情绪化", "害怕批评", "不善于处理实际问题"] },
+            "INTP": { name: "逻辑学家", description: "富有创造力的发明家，着迷于各种理论和思想", traits: ["分析型", "创新", "好奇", "独立"], careers: ["科学家", "程序员", "哲学家", "设计师", "学者", "分析师"], strengths: ["逻辑性强", "好奇心强", "创新", "独立思考"], challenges: ["社交能力弱", "过于抽象", "拖延", "对细节不耐烦"] },
+            "ESTP": { name: "企业家", description: "精力充沛的感知者，擅长在现实世界中解决问题", traits: ["精力充沛", "务实", "大胆", "善于应变"], careers: ["企业家", "销售", "运动员", "公关", "警察", "经纪人"], strengths: ["适应性强", "自信", "务实", "善于社交"], challenges: ["缺乏耐心", "冲动", "短期导向", "忽视规则"] },
+            "ESFP": { name: "表演者", description: "热情而迷人的社交蝴蝶，享受生活并善于交际", traits: ["外向", "热情", "随和", "有魅力"], careers: ["演员", "销售", "公关", "导游", "厨师", "活动策划"], strengths: ["社交能力强", "热情", "务实", "有魅力"], challenges: ["缺乏耐心", "容易分心", "避免冲突", "短期导向"] },
+            "ENFP": { name: "竞选者", description: "热情且富有想象力的灵感提供者，擅长激励他人", traits: ["热情", "有创造力", "乐观", "善于交际"], careers: ["教师", "咨询师", "公关", "设计师", "作家", "企业家"], strengths: ["富有创造力", "热情", "善于沟通", "激励他人"], challenges: ["容易分心", "不善于做决定", "过于乐观", "缺乏规划"] },
+            "ENTP": { name: "辩论家", description: "聪明好奇的思想者，擅长挑战传统和激发思考", traits: ["聪明", "创新", "善于辩论", "好奇"], careers: ["律师", "企业家", "记者", "设计师", "公关", "分析师"], strengths: ["逻辑性强", "创新", "善于表达", "适应力强"], challenges: ["缺乏耐心", "喜欢争论", "不善于跟进", "忽视规则"] },
+            "ESTJ": { name: "总经理", description: "高效的管理者，坚定地遵循自己的明智判断", traits: ["果断", "有组织", "实际", "负责"], careers: ["管理者", "企业家", "军人", "律师", "工程师", "销售主管"], strengths: ["有组织", "果断", "负责任", "务实"], challenges: ["过于强势", "不善于变通", "缺乏同理心", "对他人要求高"] },
+            "ESFJ": { name: "执政官", description: "细心周到的提供者，热情主动地关心他人", traits: ["热情", "有责任心", "善于社交", "有组织"], careers: ["教师", "护士", "销售", "人力资源", "公关", "活动策划"], strengths: ["善于社交", "有同理心", "负责任", "有组织"], challenges: ["过于迎合他人", "害怕改变", "不善于独处", "需要他人认可"] },
+            "ENFJ": { name: "主人公", description: "富有魅力的领导者，擅长激励和引导他人", traits: ["热情", "有魅力", "理想主义", "善于交际"], careers: ["教师", "咨询师", "管理者", "公关", "作家", "政治家"], strengths: ["善于沟通", "有同理心", "激励他人", "有远见"], challenges: ["过于理想化", "需要他人认可", "难以拒绝", "容易过度投入"] },
+            "ENTJ": { name: "指挥官", description: "大胆且富有想象力的领导者，天生的战略家", traits: ["果断", "有远见", "自信", "有逻辑"], careers: ["企业家", "管理者", "律师", "工程师", "政治家", "分析师"], strengths: ["领导力强", "逻辑性强", "果断", "有远见"], challenges: ["缺乏耐心", "过于强势", "社交技巧不足", "对他人要求高"] }
+        };
+
+        // 全局变量
+        let currentQuestion = 0;
+        let scores = {
+            EI: 0, // E:1, I:0
+            SN: 0, // S:1, N:0
+            TF: 0, // T:1, F:0
+            JP: 0  // J:1, P:0
+        };
+        let selectedAnswers = Array(questions.length).fill(null);
+        let mbtiResult = "";
+
+        // DOM元素
+        const introSection = document.getElementById('intro');
+        const testSection = document.getElementById('test');
+        const resultSection = document.getElementById('result');
+        const startBtn = document.getElementById('start-test');
+        const restartBtn = document.getElementById('restart-test');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const progressFill = document.getElementById('progress-fill');
+        const progressText = document.getElementById('progress-text');
+        const questionNumber = document.getElementById('question-number');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options');
+        const mbtiTypeEl = document.getElementById('mbti-type');
+        const dimensionAnalysisEl = document.getElementById('dimension-analysis');
+        const personalityTraitsEl = document.getElementById('personality-traits');
+        const careerFitEl = document.getElementById('career-fit');
+
+        // 初始化页面
+        function init() {
+            // 绑定事件监听
+            startBtn.addEventListener('click', startTest);
+            restartBtn.addEventListener('click', restartTest);
+            prevBtn.addEventListener('click', showPrevQuestion);
+            nextBtn.addEventListener('click', showNextQuestion);
+            submitBtn.addEventListener('click', calculateResult);
+        }
+
+        // 开始测试
+        function startTest() {
+            introSection.classList.add('hidden');
+            testSection.classList.remove('hidden');
+            showQuestion(currentQuestion);
+        }
+
+        // 重新测试
+        function restartTest() {
+            // 重置变量
+            currentQuestion = 0;
+            scores = { EI: 0, SN: 0, TF: 0, JP: 0 };
+            selectedAnswers = Array(questions.length).fill(null);
+            mbtiResult = "";
+            
+            // 重置UI
+            resultSection.classList.add('hidden');
+            introSection.classList.remove('hidden');
+            progressFill.style.width = '3.125%';
+            progressText.textContent = '1/32';
+        }
+
+        // 显示当前题目
+        function showQuestion(index) {
+            const question = questions[index];
+            
+            // 更新题目信息
+            questionNumber.textContent = `第${question.id}题`;
+            questionText.textContent = question.text;
+            
+            // 更新选项
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, optIndex) => {
+                const btn = document.createElement('button');
+                btn.className = `option-btn bg-neutral hover:bg-primary/10 text-left p-4 rounded-lg border border-gray-200 transition-all ${selectedAnswers[index] === optIndex ? 'bg-primary/10 border-primary' : ''}`;
+                btn.innerHTML = `<span class="font-medium">${option.text}</span>`;
+                btn.addEventListener('click', () => {
+                    // 记录答案
+                    selectedAnswers[index] = optIndex;
+                    
+                    // 更新选项样式
+                    document.querySelectorAll('.option-btn').forEach((b, i) => {
+                        if (i === optIndex) {
+                            b.classList.add('bg-primary/10', 'border-primary');
+                            b.classList.remove('bg-neutral');
+                        } else {
+                            b.classList.remove('bg-primary/10', 'border-primary');
+                            b.classList.add('bg-neutral');
+                        }
+                    });
+                });
+                optionsContainer.appendChild(btn);
+            });
+            
+            // 更新导航按钮状态
+            prevBtn.classList.toggle('hidden', index === 0);
+            
+            if (index === questions.length - 1) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+            
+            // 更新进度
+            const progress = ((index + 1) / questions.length) * 100;
+            progressFill.style.width = `${progress}%`;
+            progressText.textContent = `${index + 1}/${questions.length}`;
+        }
+
+        // 上一题
+        function showPrevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+            }
+        }
+
+        // 下一题
+        function showNextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+            }
+        }
+
+        // 计算测试结果
+        function calculateResult() {
+            // 检查是否所有题目都已作答
+            if (selectedAnswers.some(answer => answer === null)) {
+                alert('请回答所有问题后再提交测试！');
+                // 跳转到未作答的题目
+                const unansweredIndex = selectedAnswers.findIndex(answer => answer === null);
+                currentQuestion = unansweredIndex;
+                showQuestion(currentQuestion);
+                return;
+            }
+            
+            // 计算各维度得分
+            scores = { EI: 0, SN: 0, TF: 0, JP: 0 };
+            
+            questions.forEach((question, index) => {
+                const selectedOption = question.options[selectedAnswers[index]];
+                scores[question.dimension] += selectedOption.score;
+            });
+            
+            // 确定MBTI类型
+            const EorI = scores.EI >= 4 ? 'E' : 'I';
+            const SorN = scores.SN >= 4 ? 'S' : 'N';
+            const TorF = scores.TF >= 4 ? 'T' : 'F';
+            const JorP = scores.JP >= 4 ? 'J' : 'P';
+            
+            mbtiResult = EorI + SorN + TorF + JorP;
+            
+            // 显示结果
+            showResult();
+        }
+
+        // 显示测试结果
+        function showResult() {
+            const typeData = mbtiTypes[mbtiResult];
+            
+            // 更新结果标题
+            mbtiTypeEl.innerHTML = `${mbtiResult} - ${typeData.name}`;
+            mbtiTypeEl.nextElementSibling.textContent = typeData.description;
+            
+            // 更新维度分析
+            const EIPercent = (scores.EI / 8) * 100;
+            const SNPercent = (scores.SN / 8) * 100;
+            const TFPercent = (scores.TF / 8) * 100;
+            const JPPercent = (scores.JP / 8) * 100;
+            
+            dimensionAnalysisEl.innerHTML = `
+                <div class="bg-neutral/50 p-4 rounded-lg">
+                    <strong class="text-primary">E/I (外向/内向)</strong>
+                    <p class="mt-1">你${scores.EI >= 4 ? '更倾向于外向' : '更倾向于内向'}，${scores.EI >= 4 ? '从社交中获取能量，喜欢广泛交流' : '从独处中获取能量，喜欢深度交流'}</p>
+                </div>
+                <div class="bg-neutral/50 p-4 rounded-lg">
+                    <strong class="text-primary">S/N (实感/直觉)</strong>
+                    <p class="mt-1">你${scores.SN >= 4 ? '更倾向于实感' : '更倾向于直觉'}，${scores.SN >= 4 ? '关注具体事实和细节，注重实际应用' : '关注抽象概念和可能性，擅长创新思考'}</p>
+                </div>
+                <div class="bg-neutral/50 p-4 rounded-lg">
+                    <strong class="text-primary">T/F (思考/情感)</strong>
+                    <p class="mt-1">你${scores.TF >= 4 ? '更倾向于思考' : '更倾向于情感'}，${scores.TF >= 4 ? '做决定时重视逻辑和客观事实' : '做决定时重视他人感受和人际关系'}</p>
+                </div>
+                <div class="bg-neutral/50 p-4 rounded-lg">
+                    <strong class="text-primary">J/P (判断/感知)</strong>
+                    <p class="mt-1">你${scores.JP >= 4 ? '更倾向于判断' : '更倾向于感知'}，${scores.JP >= 4 ? '喜欢有计划的生活，重视确定性和完成度' : '喜欢灵活的生活，重视开放性和可能性'}</p>
+                </div>
+            `;
+            
+            // 更新人格特点
+            personalityTraitsEl.innerHTML = `
+                <ul class="list-disc list-inside space-y-2">
+                    ${typeData.traits.map(trait => `<li>${trait}</li>`).join('')}
+                </ul>
+            `;
+            
+            // 更新适合职业
+            careerFitEl.innerHTML = `
+                <p class="mb-2">基于你的人格特质，以下职业方向可能更适合你：</p>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+                    ${typeData.careers.map(career => `<span class="bg-white px-3 py-1 rounded-full text-sm">${career}</span>`).join('')}
+                </div>
+            `;
+            
+            // 更新优势与挑战
+            const strengthsEl = careerFitEl.closest('.space-y-8').querySelector('.fa-plus-circle').parentElement.nextElementSibling;
+            strengthsEl.innerHTML = `
+                <ul class="list-disc list-inside space-y-2">
+                    ${typeData.strengths.map(strength => `<li>${strength}</li>`).join('')}
+                </ul>
+            `;
+            
+            const challengesEl = careerFitEl.closest('.space-y-8').querySelector('.fa-exclamation-circle').parentElement.nextElementSibling;
+            challengesEl.innerHTML = `
+                <ul class="list-disc list-inside space-y-2">
+                    ${typeData.challenges.map(challenge => `<li>${challenge}</li>`).join('')}
+                </ul>
+            `;
+            
+            // 绘制图表
+            drawChart();
+            
+            // 切换到结果页面
+            testSection.classList.add('hidden');
+            resultSection.classList.remove('hidden');
+        }
+
+        // 绘制MBTI维度得分图表
+        function drawChart() {
+            const ctx = document.getElementById('mbti-chart').getContext('2d');
+            
+            // 计算各维度的反向得分（用于雷达图）
+            const EIScore = scores.EI;
+            const IIScore = 8 - EIScore;
+            const SNScore = scores.SN;
+            const NNScore = 8 - SNScore;
+            const TFScore = scores.TF;
+            const FFScore = 8 - TFScore;
+            const JPScore = scores.JP;
+            const PPScore = 8 - JPScore;
+            
+            // 创建图表
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['外向(E)', '内向(I)', '实感(S)', '直觉(N)', '思考(T)', '情感(F)', '判断(J)', '感知(P)'],
+                    datasets: [{
+                        label: '你的得分',
+                        data: [EIScore, IIScore, SNScore, NNScore, TFScore, FFScore, JPScore, PPScore],
+                        backgroundColor: 'rgba(99, 102, 241, 0.2)',
+                        borderColor: 'rgba(99, 102, 241, 1)',
+                        pointBackgroundColor: 'rgba(99, 102, 241, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(99, 102, 241, 1)'
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true,
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 8,
+                            ticks: {
+                                stepSize: 2
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `得分: ${context.raw}/8`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
